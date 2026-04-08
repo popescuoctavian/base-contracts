@@ -31,35 +31,45 @@ contract RLPReader_readBytes_Test is Test {
 
     /// @notice Tests that the `readBytes` function reverts when given a list item instead of a
     ///         byte string.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readBytes_revertListItem_reverts() external {
         vm.expectRevert(UnexpectedList.selector);
         RLPReader.readBytes(hex"c7c0c1c0c3c0c1c0");
     }
 
     /// @notice Tests that the `readBytes` function reverts when given an invalid string length.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readBytes_invalidStringLength_reverts() external {
         vm.expectRevert(ContentLengthMismatch.selector);
         RLPReader.readBytes(hex"b9");
     }
 
     /// @notice Tests that the `readBytes` function reverts when given an invalid list length.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readBytes_invalidListLength_reverts() external {
         vm.expectRevert(ContentLengthMismatch.selector);
         RLPReader.readBytes(hex"ff");
     }
 
     /// @notice Tests that the `readBytes` function reverts when given data with invalid remainder.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readBytes_invalidRemainder_reverts() external {
         vm.expectRevert(InvalidDataRemainder.selector);
         RLPReader.readBytes(hex"800a");
     }
 
     /// @notice Tests that the `readBytes` function reverts when given data with an invalid prefix.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readBytes_invalidPrefix_reverts() external {
         vm.expectRevert(InvalidHeader.selector);
         RLPReader.readBytes(hex"810a");
@@ -135,7 +145,9 @@ contract RLPReader_readList_Test is Test {
 
     /// @notice Tests that the `readList` function reverts when given a list longer than 32
     ///         elements.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_listLongerThan32Elements_reverts() external {
         vm.expectRevert(stdError.indexOOBError);
         RLPReader.readList(hex"e1454545454545454545454545454545454545454545454545454545454545454545");
@@ -176,21 +188,27 @@ contract RLPReader_readList_Test is Test {
     }
 
     /// @notice Tests that the `readList` function reverts when given an invalid short list.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_invalidShortList_reverts() external {
         vm.expectRevert(ContentLengthMismatch.selector);
         RLPReader.readList(hex"efdebd");
     }
 
     /// @notice Tests that the `readList` function reverts when given a long string length.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_longStringLength_reverts() external {
         vm.expectRevert(ContentLengthMismatch.selector);
         RLPReader.readList(hex"efb83600");
     }
 
     /// @notice Tests that the `readList` function reverts when the data is not long enough.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_notLongEnough_reverts() external {
         vm.expectRevert(ContentLengthMismatch.selector);
         RLPReader.readList(hex"efdebdaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
@@ -198,7 +216,9 @@ contract RLPReader_readList_Test is Test {
 
     /// @notice Tests that the `readList` function reverts when given data that causes int32
     ///         overflow.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_int32Overflow_reverts() external {
         vm.expectRevert(ContentLengthMismatch.selector);
         RLPReader.readList(hex"bf0f000000000000021111");
@@ -206,14 +226,18 @@ contract RLPReader_readList_Test is Test {
 
     /// @notice Tests that the `readList` function reverts when given data that causes int32
     ///         overflow with a different prefix.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_int32Overflow2_reverts() external {
         vm.expectRevert(ContentLengthMismatch.selector);
         RLPReader.readList(hex"ff0f000000000000021111");
     }
 
     /// @notice Tests that the `readList` function reverts when given an incorrect length in array.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_incorrectLengthInArray_reverts() external {
         vm.expectRevert(InvalidHeader.selector);
         RLPReader.readList(hex"b9002100dc2b275d0f74e8a53e6f4ec61b27f24278820be3f82ea2110e582081b0565df0");
@@ -221,7 +245,9 @@ contract RLPReader_readList_Test is Test {
 
     /// @notice Tests that the `readList` function reverts when given leading zeros in long length
     ///         array.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_leadingZerosInLongLengthArray1_reverts() external {
         vm.expectRevert(InvalidHeader.selector);
         RLPReader.readList(
@@ -231,7 +257,9 @@ contract RLPReader_readList_Test is Test {
 
     /// @notice Tests that the `readList` function reverts when given leading zeros in long length
     ///         array with a shorter payload.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_leadingZerosInLongLengthArray2_reverts() external {
         vm.expectRevert(InvalidHeader.selector);
         RLPReader.readList(hex"b800");
@@ -239,7 +267,9 @@ contract RLPReader_readList_Test is Test {
 
     /// @notice Tests that the `readList` function reverts when given leading zeros in long length
     ///         list.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_leadingZerosInLongLengthList1_reverts() external {
         vm.expectRevert(InvalidHeader.selector);
         RLPReader.readList(
@@ -249,7 +279,9 @@ contract RLPReader_readList_Test is Test {
 
     /// @notice Tests that the `readList` function reverts when given a non-optimal long length
     ///         array.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_nonOptimalLongLengthArray1_reverts() external {
         vm.expectRevert(InvalidHeader.selector);
         RLPReader.readList(hex"b81000112233445566778899aabbccddeeff");
@@ -257,21 +289,27 @@ contract RLPReader_readList_Test is Test {
 
     /// @notice Tests that the `readList` function reverts when given a non-optimal long length
     ///         array with a shorter payload.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_nonOptimalLongLengthArray2_reverts() external {
         vm.expectRevert(InvalidHeader.selector);
         RLPReader.readList(hex"b801ff");
     }
 
     /// @notice Tests that the `readList` function reverts when given an invalid value.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_invalidValue_reverts() external {
         vm.expectRevert(ContentLengthMismatch.selector);
         RLPReader.readList(hex"91");
     }
 
     /// @notice Tests that the `readList` function reverts when given data with invalid remainder.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_invalidRemainder_reverts() external {
         vm.expectRevert(InvalidDataRemainder.selector);
         RLPReader.readList(hex"c000");
@@ -279,7 +317,9 @@ contract RLPReader_readList_Test is Test {
 
     /// @notice Tests that the `readList` function reverts when there is not enough content for
     ///         string.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_notEnoughContentForString1_reverts() external {
         vm.expectRevert(ContentLengthMismatch.selector);
         RLPReader.readList(hex"ba010000aabbccddeeff");
@@ -287,7 +327,9 @@ contract RLPReader_readList_Test is Test {
 
     /// @notice Tests that the readList function reverts when there is not enough content for
     ///         string with a different payload.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_notEnoughContentForString2_reverts() external {
         vm.expectRevert(ContentLengthMismatch.selector);
         RLPReader.readList(hex"b840ffeeddccbbaa99887766554433221100");
@@ -295,7 +337,9 @@ contract RLPReader_readList_Test is Test {
 
     /// @notice Tests that the `readList` function reverts when there is not enough content for
     ///         list.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_notEnoughContentForList1_reverts() external {
         vm.expectRevert(ContentLengthMismatch.selector);
         RLPReader.readList(hex"f90180");
@@ -303,7 +347,9 @@ contract RLPReader_readList_Test is Test {
 
     /// @notice Tests that the `readList` function reverts when there is not enough content for
     ///         list with a different payload.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_notEnoughContentForList2_reverts() external {
         vm.expectRevert(ContentLengthMismatch.selector);
         RLPReader.readList(hex"ffffffffffffffffff0001020304050607");
@@ -311,7 +357,9 @@ contract RLPReader_readList_Test is Test {
 
     /// @notice Tests that the `readList` function reverts when given a long string less than 56
     ///         bytes.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_longStringLessThan56Bytes_reverts() external {
         vm.expectRevert(InvalidHeader.selector);
         RLPReader.readList(hex"b80100");
@@ -319,7 +367,9 @@ contract RLPReader_readList_Test is Test {
 
     /// @notice Tests that the `readList` function reverts when given a long list less than 56
     ///         bytes.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_readList_longListLessThan56Bytes_reverts() external {
         vm.expectRevert(InvalidHeader.selector);
         RLPReader.readList(hex"f80100");
@@ -330,7 +380,9 @@ contract RLPReader_readList_Test is Test {
 /// @notice Tests the `toRLPItem` function of the `RLPReader` library.
 contract RLPReader_ToRLPItem_Test is Test {
     /// @notice Tests that the `toRLPItem` function reverts when given an empty byte array.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_toRLPItem_emptyBytes_reverts() external {
         vm.expectRevert(EmptyItem.selector);
         RLPReader.toRLPItem(hex"");

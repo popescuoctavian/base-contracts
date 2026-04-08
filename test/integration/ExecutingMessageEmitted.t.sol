@@ -44,7 +44,9 @@ contract ExecutingMessageEmittedTest is CommonTest {
     }
 
     /// @notice Tests that when `SuperchainERC20#crosschainMint` is called, the `ExecutingMessage` event is emitted.
-    /// forge-config: default.isolate = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.isolate = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_superchainERC20CrosschainMint_emitsExecutingMessage_succeeds(
         Identifier memory _id,
         uint256 _nonce,

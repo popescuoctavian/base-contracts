@@ -55,7 +55,9 @@ contract DeployUtils_AssertUniqueAddresses_Test is DeployUtils_TestInit {
     /// @param _length The length of the array of addresses.
     /// @param _duplicateIndex The index of the address to be duplicated.
     /// @param _seed The seed for generating the addresses.
-    /// forge-config: default.allow_internal_expect_revert = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.allow_internal_expect_revert = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function testFuzz_assertUniqueAddresses_withDuplicateAddress_reverts(
         uint8 _length,
         uint8 _duplicateIndex,

@@ -76,7 +76,9 @@ contract CrossL2Inbox_ValidateMessage_Test is CrossL2Inbox_TestInit {
 
     /// @notice Test that `validateMessage` succeeds when the slot for the message checksum is
     ///         warm.
-    /// forge-config: default.isolate = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.isolate = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function testFuzz_validateMessage_succeeds(
         Identifier memory _id,
         bytes32 _messageHash
@@ -109,7 +111,9 @@ contract CrossL2Inbox_ValidateMessage_Test is CrossL2Inbox_TestInit {
     ///         collide and succeeds.
     /// @dev This tests that the way we encode and hash the checksum slot is unique enough to avoid
     ///      collisions.
-    /// forge-config: default.isolate = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.isolate = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function testFuzz_validateMessage_multipleAccessLists_succeeds(
         Identifier[20] memory _ids,
         bytes32[20] calldata _messageHash
@@ -138,7 +142,9 @@ contract CrossL2Inbox_ValidateMessage_Test is CrossL2Inbox_TestInit {
 
     /// @notice Test that an invalid tx calling `validateMessage` doesn't warm the slot for the
     ///         next one.
-    /// forge-config: default.isolate = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.isolate = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_validateMessage_revertDoesntWarm_reverts(
         Identifier memory _idOne,
         Identifier memory _idTwo,
@@ -175,7 +181,9 @@ contract CrossL2Inbox_ValidateMessage_Test is CrossL2Inbox_TestInit {
 
     /// @notice Test that a valid tx calling `validateMessage` doesn't warm the slot for the next
     ///         one.
-    /// forge-config: default.isolate = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.isolate = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_validateMessage_validDoesntWarm_reverts(Identifier memory _id, bytes32 _messageHash) external {
         // Bound values types to ensure they are not too large
         _id.blockNumber = bound(_id.blockNumber, 0, type(uint64).max);
@@ -223,7 +231,9 @@ contract CrossL2Inbox_ValidateMessage_Test is CrossL2Inbox_TestInit {
 
     /// @notice Test that multiple calls to `validateMessage` with multiple storage keys succeeds
     ///         on the same tx.
-    /// forge-config: default.isolate = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.isolate = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_validateMessage_multipleStorageKeys_succeeds(
         Identifier[20] memory _ids,
         bytes32[20] memory _messageHashes

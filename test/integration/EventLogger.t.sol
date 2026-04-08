@@ -97,7 +97,9 @@ contract EventLogger_EmitLog_Test is EventLogger_TestInit {
 /// @notice Tests the `validateMessage` function of the `EventLogger` contract.
 contract EventLogger_ValidateMessage_Test is EventLogger_TestInit {
     /// @notice It should succeed with any Identifier
-    /// forge-config: default.isolate = true
+    // HARDHAT-WORKAROUND: Commented out to avoid inline config parser crash (ERR_STRING_TOO_LONG).
+    // Original: /// forge config: default.isolate = true
+    // See: .claude/bugs/inline-config-large-build-output-crash.md
     function test_validateMessage_succeeds(
         address _origin,
         uint64 _blockNumber,
