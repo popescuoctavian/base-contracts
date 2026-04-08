@@ -91,9 +91,11 @@ Option 3 is the most targeted fix — the build output is dominated by `contract
 
 ## Workaround
 
-Reduce `optimizer.runs` to a lower value (e.g., 200) for the default build profile so the test build output stays under 512MB. Keep `optimizer.runs: 999999` in a separate `production` build profile for source-only compilation (`npx hardhat compile --no-tests --build-profile production`).
+Remove all `/// forge-config:` and `/// hardhat-config:` inline directive strings from the compiled source so that `buildInfoContainsInlineConfig()` returns `false` and the parser skips loading the large output entirely. The directives must not appear even inside comments — the check is a raw byte-level search.
 
-**Workaround is applied** in this migration — the default profile uses 200 optimizer runs, with 999999 preserved in a production profile.
+**Note:** Reducing `optimizer.runs` does NOT fix this. Even with `runs: 200`, the test build output for 173 files is ~840MB — still well above the 512MB limit. The only effective workaround is preventing the parser from attempting to load the output at all.
+
+**Workaround applied** in this migration — all `forge-config:` directives were commented out and the string broken (`forge-config:` instead of `forge-config:`) so the byte-level search doesn't match. `allowInternalExpectRevert` is set globally in the config instead. `isolate` directives are documented as a gap.
 
 ## Environment
 

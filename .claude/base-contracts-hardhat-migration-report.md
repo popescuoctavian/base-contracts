@@ -10,7 +10,7 @@
 
 ### Blockers
 
-- ❌ Inline config parser crash (`ERR_STRING_TOO_LONG`) — test build output exceeds Node.js 512MB string limit with 999999 optimizer runs; workaround applied (reduced to 200 runs) — [local bug report](bugs/inline-config-large-build-output-crash.md), not yet filed upstream
+- ❌ Inline config parser crash (`ERR_STRING_TOO_LONG`) — test build output (~898MB) exceeds Node.js 512MB string limit; workaround applied (commented out `forge-config:` directives so parser skips the large output) — [local bug report](bugs/inline-config-large-build-output-crash.md), not yet filed upstream
 - 🚩 `Deployment scripting` unsupported — `vm.getDeployedCode("L2Genesis.s.sol:L2Genesis")` in the common test setup (`Setup.sol`) fails because Hardhat cannot resolve script artifacts; this cascading failure causes **387 tests** to fail in `setUp()`
 - 🚩 `vm.broadcast()` unsupported — 17 test instances in deployment test contracts disabled
 - 🚩 `vm.createWallet()` unsupported — 4 test instances in MultisigScript tests disabled
@@ -47,7 +47,7 @@ The discrepancy between 2334 declared test functions and 1373 executed is expect
 
 | Feature | Parity | Impact | Workaround / Notes |
 |---------|--------|--------|-------------------|
-| Inline config parser crash | ❌ **Bug** | **High** — crashes test runner for all large projects with inline config; requires reducing optimizer_runs as workaround | [Local bug report](bugs/inline-config-large-build-output-crash.md) (not yet filed upstream) — workaround applied: reduced default optimizer_runs from 999999 to 200 |
+| Inline config parser crash | ❌ **Bug** | **High** — crashes test runner for all large projects with inline config and >512MB test build output; reducing optimizer_runs does NOT fix it (840MB even at 200 runs) | [Local bug report](bugs/inline-config-large-build-output-crash.md) (not yet filed upstream) — workaround: commented out all `forge-config:` directives so the parser skips the large output entirely |
 | `Deployment scripting` | 🚩 **Gap** | **High** — 387 tests fail; the common test setup (`Setup.sol`) uses `vm.getDeployedCode("L2Genesis.s.sol:L2Genesis")` to load script bytecode; `vm.broadcast()` also unsupported (17 tests) | No Hardhat equivalent for `forge script`; no tracking issue found — consider filing one |
 | `vm.createWallet()` | 🚩 **Gap** | **Medium** — 4 MultisigScript tests fail | No tracking issue found — consider filing one |
 | `Inline test config` | 🟡 **Partial** | **Medium** — `isolate` and `evm_version` not supported inline; 7 functions in 3 files affected; `allowInternalExpectRevert` supported but directives had to be commented out due to parser crash bug above | See [edr#1349](https://github.com/NomicFoundation/edr/issues/1349); workaround: set `allowInternalExpectRevert: true` globally |
@@ -62,7 +62,7 @@ These features work equivalently in Hardhat 3:
 - Solidity compilation (`forge build` → `npx hardhat compile`) — source scope compiles successfully (168 files)
 - Test compilation — 232 test files compile successfully
 - Multiple solc versions (0.8.15, 0.8.19, 0.8.25) — auto-detected from pragmas
-- Build profiles — default, production, lite, cicoverage profiles migrated
+- Build profiles — default, lite, cicoverage profiles migrated
 - Per-file compiler overrides — 18 dispute-restricted files with 5000 optimizer runs
 - forge-std cheatcodes (`vm.*`) — general (fuzz, assertions, pranks, deals, etc.)
 - Fuzz testing — basic fuzz tests pass
@@ -86,27 +86,17 @@ One behavioral bug was identified:
 
 ### ERR_STRING_TOO_LONG in inline config parser
 
-- **Root cause:** The inline config parser loads the entire test build output as a single string via `bytesToUtf8String()`. With 173 test files compiled by solc 0.8.15 (even with only 200 optimizer runs), the output is 840MB, exceeding Node.js's ~512MB string limit.
+- **Root cause:** The inline config parser loads the entire test build output as a single string via `bytesToUtf8String()`. With 173 test files compiled by solc 0.8.15, the output is ~898MB (999999 optimizer runs) or ~840MB (200 runs) — both exceed Node.js's ~512MB string limit. Reducing optimizer runs does **not** fix this; the output is dominated by the sheer number of contracts, not just bytecode size.
 - **Failing tests:** All tests — the runner crashes before executing any tests
 - **Local bug report:** [bugs/inline-config-large-build-output-crash.md](bugs/inline-config-large-build-output-crash.md)
-- **Workaround applied:** Reduced default optimizer_runs from 999999 to 200, AND commented out all `forge-config:` directives to prevent the parser from trying to load the large output. Both changes were required — 200 runs alone still produces 840MB output.
-- **Tests are NOT commented out** — the workaround modifies the config and inline comments, not the test logic
+- **Workaround applied:** Commented out all `forge-config:` directives and broke the string (`forge-config:` instead of `forge-config:`) so the byte-level search in `buildInfoContainsInlineConfig()` returns `false`, causing the parser to skip loading the large output entirely.
+- **Tests are NOT commented out** — the workaround modifies inline config comments only, not test logic
 
 ## 4. Workarounds Applied
 
-### Optimizer runs reduced from 999999 to 200
-
-The Foundry default profile uses `optimizer_runs = 999999`. This caused two issues in Hardhat:
-1. **OOM during test compilation** — the native solc process was killed compiling 173 test files with 999999 runs (RSS >2.5GB and growing)
-2. **ERR_STRING_TOO_LONG in test runner** — even with 200 runs, the test build output (840MB) exceeds the inline config parser's string limit
-
-**Root cause:** Forge compiles files individually (or in small batches), while Hardhat batches all files for a given solc version into one compilation job. With 999999 runs and 173+ files, the single batch is too memory-intensive.
-
-**Resolution:** Default profile uses 200 runs. A `production` profile preserves 999999 runs for source-only compilation (`npx hardhat compile --no-tests --build-profile production`).
-
 ### Inline `forge-config:` directives commented out
 
-All 33 `/// forge-config:` directives across 5 test files were replaced with `// HARDHAT-WORKAROUND` comments. The string `forge-config:` was broken to `forge config:` to prevent the byte-level search in `buildInfoContainsInlineConfig()` from triggering.
+All 33 `/// forge-config:` directives across 5 test files were replaced with `// HARDHAT-WORKAROUND` comments. The string `forge-config:` was broken to `forge-config:` to prevent the byte-level search in `buildInfoContainsInlineConfig()` from triggering.
 
 **Root cause:** The inline config parser's `buildInfoContainsInlineConfig()` checks if any file in the compilation job contains `"forge-config:"`. When found, it tries to load the entire build output (~840MB) as a string, crashing with `ERR_STRING_TOO_LONG`.
 
