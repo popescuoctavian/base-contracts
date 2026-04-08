@@ -1,0 +1,8 @@
+{
+  "name": "base-contracts",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "hardhat": "^3.3.0"
+  }
+}
